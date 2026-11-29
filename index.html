@@ -281,7 +281,6 @@
   <!-- PROMO CODE -->
   <div class="promo">
     <h3>Promo code</h3>
-    <p class="ptext"></p>
     <div class="promo-row">
       <input type="text" id="promoInput" placeholder="Enter promo code">
       <button id="promoBtn">Apply</button>
@@ -402,31 +401,16 @@
 </div>
 
 <script>
-  /* ---------- load image data from readme.txt ---------- */
-  /* readme.txt holds lines like  key=data:image/svg+xml;base64,....
-     We fetch it, parse it, and set each <img data-img="key"> src.
-     (Must be served over http/https — GitHub Pages or a local server —
-      because browsers block reading a .txt file from a file:// page.)      */
+  /* ---------- load images from the images/ folder ---------- */
+  /* Each <img data-img="tv"> loads images/tv.jpg. If that file doesn't exist
+     it tries .jpeg, .png, .webp in turn, so any of those formats works.     */
   (function loadImages(){
-    fetch('readme.txt')
-      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function(txt){
-        var map={};
-        txt.split('\n').forEach(function(line){
-          line=line.trim();
-          if(!line || line.charAt(0)==='#') return;      // skip blanks & comments
-          var i=line.indexOf('=');                        // split on first '=' only
-          if(i<0) return;
-          map[line.slice(0,i).trim()] = line.slice(i+1).trim();
-        });
-        document.querySelectorAll('img[data-img]').forEach(function(img){
-          var k=img.getAttribute('data-img');
-          if(map[k]) img.src=map[k];
-        });
-      })
-      .catch(function(){
-        console.warn('Could not load readme.txt — serve the page over http (e.g. GitHub Pages or a local server) so images appear.');
-      });
+    var exts=['jpg','jpeg','png','webp'];
+    document.querySelectorAll('img[data-img]').forEach(function(img){
+      var key=img.getAttribute('data-img'), i=0;
+      img.onerror=function(){ i++; if(i<exts.length) img.src='images/'+key+'.'+exts[i]; else img.onerror=null; };
+      img.src='images/'+key+'.'+exts[0];
+    });
   })();
 
   /* ---------- checkbox single-select ---------- */
