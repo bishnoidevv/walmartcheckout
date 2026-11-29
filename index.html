@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart</title>
+<style>
+  :root{
+    --wm-blue:#0071DC;
+    --wm-blue-dark:#001E60;
+    --wm-yellow:#FFC220;
+    --green:#2A8703;
+    --ink:#2E2F32;
+    --muted:#74767C;
+    --line:#E4E5E7;
+    --link:#0071DC;
+    --tag-light:#E6F1FD;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Bogle","Helvetica Neue",Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+    color:var(--ink);background:#F2F2F2;font-size:15px;line-height:1.3;
+  }
+  .phone{max-width:620px;margin:0 auto;background:#fff;min-height:100vh;position:relative;padding-bottom:260px;}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:var(--wm-blue);padding:16px 14px;display:flex;align-items:center;gap:12px;}
+  .hamburger{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+  .hamburger span{display:block;width:26px;height:2px;background:#fff;border-radius:2px;}
+  .spark{width:34px;height:34px;flex:0 0 auto;}
+  .search{flex:1;display:flex;align-items:center;background:#fff;border-radius:28px;height:46px;padding:0 6px 0 20px;}
+  .search input{border:0;outline:0;flex:1;font-size:15px;color:#2E2F32;background:transparent;font-family:inherit;}
+  .search input::placeholder{color:#74767C;}
+  .search-btn{width:34px;height:34px;border-radius:50%;background:var(--wm-blue-dark);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .cart-ico{display:flex;flex-direction:column;align-items:center;color:#fff;position:relative;flex:0 0 auto;min-width:42px;}
+  .cart-ico svg{width:30px;height:30px;}
+  .cart-ico .badge{position:absolute;top:-6px;right:2px;background:var(--wm-yellow);color:#000;font-size:11px;font-weight:700;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;}
+  .cart-ico .amt{font-size:11px;margin-top:2px;}
+
+  .pad{padding:16px 16px;}
+  .muted{color:var(--muted);}
+  .link{color:var(--link);text-decoration:none;}
+  .u{text-decoration:underline;}
+  .divider{height:1px;background:var(--line);margin:14px 0;}
+  .b{font-weight:700;}
+
+  .tags{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap;}
+  .tag{font-size:13px;font-weight:700;border-radius:4px;padding:6px 12px;display:inline-block;}
+  .tag.cart{color:var(--wm-blue);border:1px solid var(--wm-blue);background:#fff;}
+  .tag.bf{color:#fff;background:var(--wm-blue-dark);}
+  .tag.best{color:var(--wm-blue-dark);background:var(--tag-light);}
+
+  .ship-line{font-size:14px;margin:2px 0;}
+  .prod{display:flex;gap:14px;margin-top:6px;}
+  .prod .img{width:120px;flex:0 0 120px;}
+  .prod .img img{width:100%;border-radius:6px;display:block;}
+  .prod .info{flex:1;}
+  .price-now{font-weight:800;font-size:20px;}
+  .price-now.green{color:var(--green);}
+  .price-now sup{font-size:12px;top:-0.5em;}
+  .strike{color:var(--muted);text-decoration:line-through;font-size:15px;margin-left:6px;}
+  .save-badge{background:#E6F4EA;color:var(--green);font-weight:700;border-radius:4px;padding:3px 8px;display:inline-block;margin:8px 0;font-size:14px;}
+  .save-badge .lbl{color:#2E2F32;font-weight:400;}
+  .ptitle{font-size:16px;line-height:1.35;margin:6px 0;}
+  .small{font-size:13px;color:var(--muted);}
+  .icon-line{display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-size:14px;}
+  .icon-line .ic{flex:0 0 auto;margin-top:1px;}
+
+  .offers{display:flex;align-items:center;gap:12px;margin:14px 0;}
+  .offers .tv{background:#000;color:#fff;border-radius:6px;padding:6px 8px;font-size:12px;font-weight:700;flex:0 0 auto;}
+  .offers .txt{font-weight:700;font-size:15px;flex:1;}
+  .offers .info-i{flex:0 0 auto;color:var(--muted);}
+
+  .plan-head{display:flex;align-items:center;gap:8px;font-weight:700;margin-top:16px;}
+  .plan-note{font-size:14px;margin:6px 0 10px;}
+  .opt{display:flex;align-items:center;gap:14px;margin:12px 0;font-size:15px;}
+  .cbox{width:26px;height:26px;border:1.5px solid #74767C;border-radius:5px;flex:0 0 auto;cursor:pointer;background:#fff;display:flex;align-items:center;justify-content:center;}
+  .cbox.checked{background:var(--wm-blue);border-color:var(--wm-blue);}
+  .cbox.checked:after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-top:-2px;}
+
+  .actions{display:flex;align-items:center;justify-content:space-between;margin:18px 0 4px;}
+  .actions .left{display:flex;gap:22px;}
+  .actions .left a{color:#000;font-weight:500;text-decoration:underline;font-size:15px;cursor:pointer;}
+  .qty{display:flex;align-items:center;border:1px solid #74767C;border-radius:24px;height:44px;width:130px;justify-content:space-between;padding:0 6px;}
+  .qty button{width:38px;height:38px;border:0;background:transparent;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2E2F32;}
+  .qty .n{font-weight:700;font-size:16px;}
+
+  .arrives{display:flex;justify-content:space-between;font-size:15px;margin:14px 0;}
+
+  .card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.12);margin:14px 10px;overflow:hidden;}
+  .hidedetails{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;padding:20px;cursor:pointer;}
+  .hidedetails svg{width:16px;height:16px;}
+  .gift{display:flex;align-items:center;gap:12px;padding:18px 16px;}
+  .gift .cbox{width:24px;height:24px;}
+  .gift .giftimg{margin-left:auto;font-size:22px;}
+
+  .sec-title{font-weight:800;font-size:20px;margin:4px 0 14px;}
+  .rec-grid{display:flex;gap:14px;}
+  .rec{flex:1;min-width:0;}
+  .rec .tag{margin-bottom:10px;}
+  .rec .pimg{position:relative;text-align:center;}
+  .rec .pimg img{width:100%;max-height:150px;object-fit:contain;}
+  .heart{position:absolute;top:0;right:0;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;}
+  .arrow-next{position:absolute;top:50%;right:-6px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .add-btn{background:var(--wm-blue);color:#fff;border:0;border-radius:24px;height:42px;padding:0 22px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:12px 0;font-family:inherit;}
+  .sponsored{font-size:13px;color:var(--muted);margin:4px 0;}
+  .rec .pr{font-weight:800;font-size:20px;margin:4px 0;}
+  .rec .pr sup{font-size:12px;}
+  .rec .desc{font-size:14px;line-height:1.35;margin:4px 0;}
+  .savew{color:var(--wm-blue);font-weight:700;font-size:14px;}
+  .stars{color:#FFC220;font-size:14px;}
+
+  .onepay-card{background:#1A1A1A;color:#fff;border-radius:12px;padding:18px;margin:14px 10px;}
+  .onepay-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .onepay-top .continue{background:#fff;color:#000;border:0;border-radius:22px;padding:10px 22px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .klarna{background:#FFB3C7;color:#000;border-radius:10px;padding:1px 7px;font-weight:700;font-size:12px;}
+
+  .sumrow{display:flex;justify-content:space-between;align-items:center;margin:14px 0;font-size:16px;}
+  .sum-strike{color:var(--muted);text-decoration:line-through;}
+  .neg{background:#E6F4EA;color:var(--green);font-weight:700;border-radius:4px;padding:3px 8px;}
+  .sum-total{font-weight:800;font-size:24px;}
+  .sum-total .g{color:var(--green);}
+
+  /* Promo code section */
+  .promo{margin:14px 10px;}
+  .promo h3{font-size:17px;font-weight:800;margin:0 0 4px;}
+  .promo .ptext{font-size:13px;color:var(--muted);margin:0 0 12px;}
+  .promo-row{display:flex;gap:10px;}
+  .promo-row input{flex:1;height:48px;border:1.5px solid #74767C;border-radius:8px;padding:0 14px;font-size:15px;font-family:inherit;outline:none;text-transform:uppercase;}
+  .promo-row input:focus{border-color:var(--wm-blue);}
+  .promo-row button{background:var(--wm-blue);color:#fff;border:0;border-radius:24px;padding:0 24px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;}
+  .promo-msg{margin-top:10px;font-size:14px;font-weight:700;display:none;}
+  .promo-msg.ok{color:var(--green);display:block;}
+  .promo-applied-tag{display:none;background:#E6F4EA;color:var(--green);font-weight:700;border-radius:4px;padding:3px 8px;font-size:13px;margin-top:8px;}
+
+  .feedback{text-align:center;padding:30px 16px;}
+  .feedback p{font-size:16px;margin:0 0 16px;}
+  .fb-btn{border:1px solid #000;background:#fff;border-radius:24px;padding:12px 26px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;}
+  .footlinks a{display:block;color:#2E2F32;text-decoration:none;padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px;}
+
+  .cashback{display:flex;gap:12px;align-items:flex-start;}
+  .cashback img{width:66px;border-radius:4px;flex:0 0 auto;}
+  .cashback .t{font-size:14px;line-height:1.4;}
+  .wplus-head{color:var(--wm-blue);font-weight:700;display:flex;align-items:center;gap:6px;font-size:16px;margin-bottom:12px;}
+  .wplus-row{display:flex;align-items:center;gap:12px;}
+
+  .sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.12);max-width:620px;margin:0 auto;padding:12px 16px 10px;}
+  .sticky .totrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .sticky .totrow .lbl{font-weight:800;font-size:18px;}
+  .checkout{width:100%;background:var(--wm-blue);color:#fff;border:0;border-radius:26px;height:52px;font-weight:700;font-size:17px;cursor:pointer;font-family:inherit;}
+  .signin-line{text-align:center;font-size:15px;margin:12px 0 10px;}
+  .wmpill{display:block;width:150px;margin:0 auto;text-align:center;background:#D9D9D9;color:#6B6B6B;border-radius:18px;padding:9px 0;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- HEADER -->
+  <header>
+    <div class="hamburger"><span></span><span></span><span></span></div>
+    <!-- Simple original spark mark (placeholder, not the real brand logo) -->
+    <svg class="spark" viewBox="0 0 34 34">
+      <g fill="#FFC220" stroke="#FFC220" stroke-width="3" stroke-linecap="round">
+        <line x1="17" y1="4" x2="17" y2="12"/>
+        <line x1="17" y1="22" x2="17" y2="30"/>
+        <line x1="4" y1="17" x2="12" y2="17"/>
+        <line x1="22" y1="17" x2="30" y2="17"/>
+        <line x1="8" y1="8" x2="13" y2="13"/>
+        <line x1="21" y1="21" x2="26" y2="26"/>
+        <line x1="26" y1="8" x2="21" y2="13"/>
+        <line x1="13" y1="21" x2="8" y2="26"/>
+      </g>
+    </svg>
+    <div class="search">
+      <input type="text" placeholder="Search Walmart" aria-label="Search">
+      <div class="search-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4">
+          <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
+        </svg>
+      </div>
+    </div>
+    <div class="cart-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+      </svg>
+      <span class="badge">3</span>
+      <span class="amt" id="headerAmt">$2,196.99</span>
+    </div>
+  </header>
+
+  <!-- ITEM 1: TV -->
+  <div class="pad">
+    <div class="ship-line">Sold and shipped by Walmart</div>
+    <div class="ship-line"><a class="link" href="#">Free shipping</a></div>
+    <div class="tags"><span class="tag cart">In 10K+ people's carts</span><span class="tag bf">Black Friday Deal</span></div>
+    <div class="prod">
+      <div class="img"><img alt="VIZIO TV" data-img="tv"></div>
+      <div class="info">
+        <div class="itemprice" id="p1" data-base="198.00"><span class="price-now green">$198<sup>00</sup></span><span class="strike">$248.00</span></div>
+        <div class="save-badge"><span class="lbl">You save</span> $50.00</div>
+        <div class="ptitle">VIZIO 50" Mini LED Quantum 4K QLED HDR Smart TV...</div>
+        <div class="small">Screen Size: 50</div>
+        <div class="icon-line"><span class="ic">🔄</span><span>Free Holiday returns until Jan 31</span></div>
+      </div>
+    </div>
+    <div class="offers"><span class="tv"> tv</span><span class="txt">5 free offers, including Apple TV up to 1 month free</span><span class="info-i">ⓘ</span></div>
+    <div class="plan-head"><span>🛡️</span> Walmart Protection Plan by Allstate</div>
+    <div><a href="#" class="u" style="color:#000">View details</a></div>
+    <div class="plan-note">(Only one option can be selected at a time.)</div>
+    <div class="opt"><span class="cbox" data-group="g1"></span> 3-Year Plan - $22.00</div>
+    <div class="opt"><span class="cbox" data-group="g1"></span> 4-Year Plan - $29.00</div>
+    <div class="plan-head"><span>🔧</span> TV Wall Mounting Install</div>
+    <div><a href="#" class="u" style="color:#000">View details</a></div>
+    <div class="plan-note">(Only one option can be selected at a time.)</div>
+    <div class="opt"><span class="cbox" data-group="g2"></span> Pro TV Mounting (Mount Sold Seperately) - $79.00</div>
+    <div class="opt"><span class="cbox" data-group="g2"></span> TV and Soundbar Mounting Service (Mount and Soundbar Sold Separately) - $118.00</div>
+    <div class="actions"><div class="left"><a>Remove</a><a>Save for later</a></div><div class="qty"><button class="minus">−</button><span class="n">1</span><button class="plus">+</button></div></div>
+    <div class="divider"></div>
+    <div class="arrives"><span class="b">Arrives between Mon, Dec 7 – Thu, Dec 10</span><span class="muted">1 item</span></div>
+  </div>
+
+  <!-- ITEM 2: MacBook -->
+  <div class="pad" style="padding-top:0">
+    <div class="ship-line">Sold and shipped by <a class="link u" href="#" style="color:#2E2F32">Entrotek</a></div>
+    <div class="ship-line"><a class="link" href="#">Free shipping</a></div>
+    <div class="tags"><span class="tag cart">In 1K+ people's carts</span><span class="tag best">Best seller</span></div>
+    <div class="prod">
+      <div class="img"><img alt="MacBook" data-img="macbook"></div>
+      <div class="info">
+        <div class="itemprice" id="p2" data-base="699.00"><span class="price-now">$699<sup>00</sup></span></div>
+        <div class="ptitle">Apple MacBook Neo 13-inch Apple A18 Pro chip with 6-cor...</div>
+        <div class="small">Hard Drive Capacity: 256</div>
+        <div class="small">Actual Color: Blush</div>
+        <div class="icon-line"><span class="ic">👤</span><span class="b">Someone needs to be present at delivery</span></div>
+        <div class="icon-line"><span class="ic">🔄</span><span>Free Holiday returns until Jan 31</span></div>
+        <div class="icon-line"><span class="ic">🎁</span><span>Gift Eligible</span></div>
+      </div>
+    </div>
+    <div class="offers"><span class="tv"> tv</span><span class="txt">5 free offers, including Apple TV up to 1 month free</span><span class="info-i">ⓘ</span></div>
+    <div class="plan-head"><span>🍎</span> AppleCare+</div>
+    <div><a href="#" class="u" style="color:#000">View details</a></div>
+    <div class="opt"><span class="cbox" data-group="g3"></span> 3-Year plan - $158.00</div>
+    <div class="plan-head"><span>🛡️</span> Walmart Accident Plan by Allstate</div>
+    <div><a href="#" class="u" style="color:#000">View details</a></div>
+    <div class="opt"><span class="cbox" data-group="g4"></span> 3-Year Plan - $89.00</div>
+    <div class="opt"><span class="cbox" data-group="g4"></span> 4-Year Plan - $109.00</div>
+    <div class="actions"><div class="left"><a>Remove</a><a>Save for later</a></div><div class="qty"><button class="minus">−</button><span class="n">1</span><button class="plus">+</button></div></div>
+    <div class="divider"></div>
+    <div class="arrives"><span class="b">Arrives between Mon, Dec 7 – Thu, Dec 10</span><span class="muted">1 item</span></div>
+  </div>
+
+  <!-- ITEM 3: PS5 -->
+  <div class="pad" style="padding-top:0">
+    <div class="ship-line">Sold and shipped by Walmart</div>
+    <div class="ship-line"><a class="link" href="#">Free shipping</a></div>
+    <div class="tags"><span class="tag cart">In 10K+ people's carts</span><span class="tag best">Best seller</span></div>
+    <div class="prod">
+      <div class="img"><img alt="PS5" data-img="ps5"></div>
+      <div class="info">
+        <div class="itemprice" id="p3" data-base="1299.99"><span class="price-now">$1,299<sup>99</sup></span></div>
+        <div class="ptitle">PlayStation 5 Disc Console Slim -1TB</div>
+        <div class="small">Configuration: PS5 Disc</div>
+        <div class="icon-line"><span class="ic">🔄</span><span>Free Holiday returns until Jan 31</span></div>
+      </div>
+    </div>
+    <div class="plan-head"><span>🛡️</span> Walmart Accident Plan by Allstate</div>
+    <div><a href="#" class="u" style="color:#000">View details</a></div>
+    <div class="plan-note">(Only one option can be selected at a time.)</div>
+    <div class="opt"><span class="cbox" data-group="g5"></span> 3-Year Plan - $59.00</div>
+    <div class="opt"><span class="cbox" data-group="g5"></span> 4-Year Plan - $75.00</div>
+    <div class="actions"><div class="left"><a>Remove</a><a>Save for later</a></div><div class="qty"><button class="minus">−</button><span class="n">1</span><button class="plus">+</button></div></div>
+  </div>
+
+  <div class="hidedetails">Hide details<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4"><polyline points="6 15 12 9 18 15"/></svg></div>
+
+  <!-- GIFT -->
+  <div class="card"><div class="gift"><span class="cbox"></span> This order is a gift. <span class="info-i">ⓘ</span><span class="giftimg">🎁</span></div></div>
+
+  <!-- PROMO CODE -->
+  <div class="promo">
+    <h3>Promo code</h3>
+    <p class="ptext">Enter any letters or numbers to apply 80% off your items.</p>
+    <div class="promo-row">
+      <input type="text" id="promoInput" placeholder="Enter promo code">
+      <button id="promoBtn">Apply</button>
+    </div>
+    <div class="promo-msg" id="promoMsg"></div>
+  </div>
+
+  <!-- RECOMMENDED -->
+  <div class="card"><div class="pad">
+    <div class="sec-title">Recommended with your order</div>
+    <div class="rec-grid">
+      <div class="rec">
+        <span class="tag best">Best seller</span>
+        <div class="pimg"><div class="heart">♡</div><img alt="wall mount" data-img="mount"></div>
+        <button class="add-btn">＋ Add</button>
+        <div class="sponsored">Sponsored</div>
+        <div class="pr">$25<sup>24</sup></div>
+        <div class="desc">onn Tilting TV Wall Mount for 50" to 86" TV's, UL Listed, up to...</div>
+        <div class="savew">Save with W+</div>
+        <div class="desc">Shipping arrives <b>in 3+ days</b><br>Pickup as soon as <b>6am</b></div>
+      </div>
+      <div class="rec">
+        <span class="tag best">Best seller</span>
+        <div class="pimg"><div class="heart">♡</div><div class="arrow-next">›</div><img alt="hdmi" data-img="hdmi"></div>
+        <button class="add-btn">＋ Add</button>
+        <div class="pr">$9<sup>88</sup></div>
+        <div class="desc">onn HDMI Cable, 6 ft, Braided, Black, AVAP06100008272</div>
+        <div class="savew">Save with W+</div>
+        <div class="desc">Shipping arrives <b>tomorrow</b><br>Pickup as soon as <b>6am</b></div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- HOLIDAY DEALS -->
+  <div class="card"><div class="pad">
+    <div class="sec-title">Major holiday Deals are here</div>
+    <div class="rec-grid">
+      <div class="rec">
+        <span class="tag bf">Black Friday Deal</span>
+        <div class="pimg"><div class="heart">♡</div><img alt="pajamas" data-img="pajamas"></div>
+        <div class="pr green">Now $12<sup>73</sup></div>
+        <div class="strike" style="display:block;margin:0">$14.98</div>
+        <div class="desc">Joyspun Women's Dreamy Soft Collection Sleep Top and Pants, ...</div>
+        <div class="desc"><span class="stars">★★★★½</span> <span class="muted">4561</span></div>
+        <div class="savew">Save with W+</div>
+        <div class="desc">Shipping arrives <b>tomorrow</b><br>Pickup as soon as <b>6am</b></div>
+      </div>
+      <div class="rec">
+        <span class="tag best">Best seller</span>
+        <div class="pimg"><div class="heart">♡</div><img alt="power bank" data-img="powerbank"></div>
+        <button class="add-btn">＋ Add</button>
+        <div class="pr green">Now $18<sup>99</sup></div>
+        <div class="strike" style="display:block;margin:0">$37.98</div>
+        <div class="desc">Portable Charger Power Bank, 10000mAh Mini...</div>
+        <div class="desc"><span class="stars">★★★★½</span> <span class="muted">3262</span></div>
+        <div class="savew">Save with W+</div>
+        <div class="desc">Shipping arrives <b>Tue, Dec 1</b></div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- CASHBACK -->
+  <div class="card"><div class="pad cashback">
+    <img alt="onepay card" data-img="onepay">
+    <div class="t"><span class="b">Earn $100.90 cash back!</span> That's 3% cash back with the OnePay CashRewards Card including a $35 welcome bonus. <a href="#" class="u" style="color:#2E2F32">Learn how</a></div>
+  </div></div>
+
+  <!-- WALMART+ -->
+  <div class="card"><div class="pad">
+    <div class="wplus-head">Walmart+ &nbsp;Try 30 days of Walmart+ for just $1!</div>
+    <div class="wplus-row"><span class="cbox"></span> Claim offer</div>
+    <div class="small" style="margin:10px 0 0 38px">You'll choose your plan at checkout.</div>
+  </div></div>
+
+  <!-- SUMMARY -->
+  <div class="pad">
+    <div class="sumrow"><span>Items (3)</span><span class="sum-strike" id="itemsList">$2,246.99</span></div>
+    <div class="sumrow"><span>Savings <span class="muted">ⓘ</span></span><span class="neg">-$50.00</span></div>
+    <div class="sumrow" id="promoRow" style="display:none"><span>Promo (80% off) <span class="muted">ⓘ</span></span><span class="neg" id="promoVal">-$0.00</span></div>
+    <div class="sumrow"><span class="b" style="font-weight:800">Subtotal</span><span class="b" id="subtotalVal" style="color:var(--green);font-weight:800">$2,196.99</span></div>
+    <div class="divider"></div>
+    <div class="sumrow"><span>Shipping</span><span style="color:var(--green)">Free</span></div>
+    <div class="sumrow"><span>Taxes</span><span>Calculated at checkout</span></div>
+    <div class="divider"></div>
+    <div class="sumrow"><span class="sum-total">Estimated total</span><span class="sum-total g" id="estSummary">$2,196.99</span></div>
+  </div>
+
+  <!-- ONEPAY LATER -->
+  <div class="onepay-card"><div class="onepay-top">
+    <div>
+      <div style="font-size:18px"><span class="b">OnePay</span> Later</div>
+      <div style="font-size:13px;margin:6px 0;color:#ccc">Powered by <span class="klarna">Klarna</span></div>
+      <div style="font-size:14px;margin-top:10px">Financing options available</div>
+    </div>
+    <button class="continue">Continue</button>
+  </div></div>
+
+  <!-- FEEDBACK -->
+  <div class="feedback"><p>We'd love to hear what you think!</p><button class="fb-btn">Give feedback</button></div>
+
+  <!-- FOOTER LINKS -->
+  <div class="footlinks" style="border-top:1px solid var(--line)">
+    <a href="#">All Departments</a><a href="#">Store Directory</a><a href="#">Careers</a><a href="#">Our Company</a>
+    <a href="#">Sell on Walmart.com</a><a href="#">Help</a><a href="#">Product Recalls</a><a href="#">Accessibility</a>
+    <a href="#">Tax Exempt Program</a><a href="#">Get the Walmart App</a><a href="#">Safety Data Sheet</a>
+    <a href="#">Terms of Use</a><a href="#">Privacy Notice</a><a href="#">California Supply Chain Act</a>
+  </div>
+
+  <!-- STICKY FOOTER -->
+  <div class="sticky">
+    <div class="totrow">
+      <span class="lbl">Estimated total</span>
+      <span><span class="sum-strike" id="stickyStrike">$2,246.99</span> <span class="b" id="estSticky" style="color:var(--green);font-size:18px">$2,196.99</span></span>
+    </div>
+    <button class="checkout">Continue to checkout</button>
+  </div>
+
+</div>
+
+<script>
+  /* ---------- load image data from readme.txt ---------- */
+  /* readme.txt holds lines like  key=data:image/svg+xml;base64,....
+     We fetch it, parse it, and set each <img data-img="key"> src.
+     (Must be served over http/https — GitHub Pages or a local server —
+      because browsers block reading a .txt file from a file:// page.)      */
+  (function loadImages(){
+    fetch('readme.txt')
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(txt){
+        var map={};
+        txt.split('\n').forEach(function(line){
+          line=line.trim();
+          if(!line || line.charAt(0)==='#') return;      // skip blanks & comments
+          var i=line.indexOf('=');                        // split on first '=' only
+          if(i<0) return;
+          map[line.slice(0,i).trim()] = line.slice(i+1).trim();
+        });
+        document.querySelectorAll('img[data-img]').forEach(function(img){
+          var k=img.getAttribute('data-img');
+          if(map[k]) img.src=map[k];
+        });
+      })
+      .catch(function(){
+        console.warn('Could not load readme.txt — serve the page over http (e.g. GitHub Pages or a local server) so images appear.');
+      });
+  })();
+
+  /* ---------- checkbox single-select ---------- */
+  document.querySelectorAll('.cbox').forEach(function(box){
+    box.addEventListener('click',function(){
+      var g=box.getAttribute('data-group');
+      if(g){document.querySelectorAll('.cbox[data-group="'+g+'"]').forEach(function(b){if(b!==box)b.classList.remove('checked');});}
+      box.classList.toggle('checked');
+    });
+  });
+
+  /* ---------- quantity steppers ---------- */
+  document.querySelectorAll('.qty').forEach(function(q){
+    var n=q.querySelector('.n');
+    q.querySelector('.plus').addEventListener('click',function(){n.textContent=parseInt(n.textContent,10)+1;});
+    q.querySelector('.minus').addEventListener('click',function(){var v=parseInt(n.textContent,10);if(v>1)n.textContent=v-1;});
+  });
+
+  /* ---------- promo code: 80% off ---------- */
+  var DISCOUNT = 0.80;            // 80% off
+  var ORIG_LIST = 2246.99;       // list price before any discount (struck line)
+  var items = [
+    {id:'p1', base:198.00},
+    {id:'p2', base:699.00},
+    {id:'p3', base:1299.99}
+  ];
+  // remember each item's original price markup so we can restore it
+  items.forEach(function(it){ it.orig = document.getElementById(it.id).innerHTML; });
+
+  function fmt(v){                // 439.4 -> "439.40" with thousands commas
+    var s = v.toFixed(2).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return s[0] + '.' + s[1];
+  }
+  function priceHTML(v, greenStruck){   // build "$XX<sup>yy</sup>" + struck original
+    var s = fmt(v).split('.');
+    return '<span class="price-now green">$'+s[0]+'<sup>'+s[1]+'</sup></span>'+
+           '<span class="strike">$'+fmt(greenStruck)+'</span>';
+  }
+
+  function applyPromo(){
+    var code = document.getElementById('promoInput').value.trim();
+    var msg = document.getElementById('promoMsg');
+
+    if(code === ''){ clearPromo(); msg.className='promo-msg'; msg.textContent=''; return; }
+
+    var subtotal = 0, discounted = 0;
+    items.forEach(function(it){
+      var d = it.base * (1 - DISCOUNT);          // 20% of base
+      subtotal   += it.base;
+      discounted += d;
+      document.getElementById(it.id).innerHTML = priceHTML(d, it.base);  // show new price on item
+    });
+
+    var saved = subtotal - discounted;           // amount saved by promo
+
+    // update summary
+    document.getElementById('promoRow').style.display = 'flex';
+    document.getElementById('promoVal').textContent = '-$' + fmt(saved);
+    document.getElementById('subtotalVal').textContent = '$' + fmt(discounted);
+    document.getElementById('estSummary').textContent  = '$' + fmt(discounted);
+
+    // update header + sticky footer
+    document.getElementById('headerAmt').textContent = '$' + fmt(discounted);
+    document.getElementById('estSticky').textContent = '$' + fmt(discounted);
+    document.getElementById('stickyStrike').textContent = '$' + fmt(ORIG_LIST);
+
+    // success message
+    msg.className = 'promo-msg ok';
+    msg.textContent = 'Code "' + code.toUpperCase() + '" applied — 80% off! You saved $' + fmt(saved) + '.';
+  }
+
+  function clearPromo(){
+    items.forEach(function(it){ document.getElementById(it.id).innerHTML = it.orig; });
+    document.getElementById('promoRow').style.display = 'none';
+    document.getElementById('subtotalVal').textContent = '$2,196.99';
+    document.getElementById('estSummary').textContent  = '$2,196.99';
+    document.getElementById('headerAmt').textContent   = '$2,196.99';
+    document.getElementById('estSticky').textContent   = '$2,196.99';
+    document.getElementById('stickyStrike').textContent= '$2,246.99';
+  }
+
+  document.getElementById('promoBtn').addEventListener('click', applyPromo);
+  document.getElementById('promoInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') applyPromo();
+  });
+</script>
+</body>
+</html>
